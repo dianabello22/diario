@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario Personal y Calendario (2025-2026)</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="login-screen" class="w-full h-screen bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md">
+            <h1 class="text-3xl font-extrabold text-gray-900 text-center mb-2">Mi Diario</h1>
+            <p class="text-gray-600 text-center mb-8">Inicia sesión para acceder a tu calendario</p>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Usuario</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tu usuario" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Contraseña</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Tu contraseña" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-500 text-white font-bold py-2 rounded-lg hover:bg-blue-600 transition">Iniciar Sesión</button>
+            </form>
+            
+            <p id="login-error" class="text-red-500 text-center mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <!-- PANTALLA PRINCIPAL (Oculta inicialmente) -->
+    <div id="main-screen" class="hidden flex flex-col min-h-screen">
+        
+        <!-- HEADER SUPERIOR -->
+        <header class="bg-white shadow-lg border-b border-gray-200">
+            <div class="px-4 md:px-8 py-4 flex justify-between items-center">
+                
+                <!-- Logo y Título -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center cursor-pointer hover:shadow-lg transition" id="logo-btn" title="Menú">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">Mi Diario</h2>
+                </div>
+
+                <!-- Campana y Opciones -->
+                <div class="flex items-center gap-4">
+                    <!-- Campana de Notificaciones -->
+                    <div class="relative">
+                        <button id="notification-btn" class="relative p-2 text-gray-600 hover:text-blue-500 transition hover:bg-gray-100 rounded-lg">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            <span id="notification-badge" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full hidden"></span>
+                        </button>
+
+                        <!-- Dropdown de Notificaciones -->
+                        <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-xl z-40 border border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <h4 class="font-bold text-gray-800">Notificaciones</h4>
+                            </div>
+                            <div id="notifications-list" class="max-h-96 overflow-y-auto">
+                                <div class="p-4 text-gray-500 text-center">No hay notificaciones</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Avatar y Menú Desplegable -->
+                    <div class="relative">
+                        <button id="profile-btn" class="w-10 h-10 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-white font-bold cursor-pointer hover:shadow-lg transition" title="Perfil">
+                            D
+                        </button>
+
+                        <!-- Dropdown Menu -->
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl z-40 border border-gray-200 overflow-hidden">
+                            <div class="p-4 border-b border-gray-200">
+                                <p class="font-bold text-gray-800" id="user-display">Usuario</p>
+                                <p class="text-sm text-gray-500">usuario@ejemplo.com</p>
+                            </div>
+                            <button id="logout-btn-dropdown" class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 font-medium transition flex items-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                </svg>
+                                Cerrar Sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+        <div class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+            <header class="text-center mb-10">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900">Mi Calendario</h1>
+                <p class="text-lg text-gray-600 mt-2">Gestiona tus notas diarias</p>
+            </header>
+
+            <!-- Contenedor del Calendario (Centrado) -->
+            <div class="flex justify-center">
+                
+                <!-- Panel del Calendario -->
+                <div class="w-full max-w-xl bg-white p-6 rounded-xl shadow-2xl border border-gray-100">
+                    
+                    <!-- Encabezado de Navegación del Calendario -->
+                    <div class="flex justify-between items-center mb-6">
+                        <button id="prev-month" class="p-2 rounded-full hover:bg-gray-100 transition">
+                            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <h2 id="current-month-year" class="text-2xl font-bold text-gray-800">Cargando...</h2>
+                        <button id="next-month" class="p-2 rounded-full hover:bg-gray-100 transition">
+                            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Contenedor de la Vista del Mes -->
+                    <div id="calendar-container" class="space-y-4">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Modal del Diario -->
+        <div id="diary-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg shadow-2xl w-full max-w-md p-6 relative">
+                <!-- Botón de cerrar (X) -->
+                <button id="close-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+
+                <!-- Contenido del Modal -->
+                <h3 id="modal-date" class="text-xl font-bold text-gray-800 mb-4">Fecha</h3>
+                <textarea id="diary-input" class="w-full h-40 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" placeholder="Escribe tu entrada del diario..."></textarea>
+                
+                <!-- Botones -->
+                <div class="flex gap-3 mt-6">
+                    <button id="cancel-btn" class="flex-1 px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition font-medium">Cancelar</button>
+                    <button id="save-btn" class="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-medium">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="calendar.js" type="module"></script>
+
+</body>
+</html>
